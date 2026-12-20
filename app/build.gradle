@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ru.neftogaz.replace'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.neftogaz.replace'
+        minSdk 26
+        targetSdk 32
+        versionCode 1
+        versionName '1.0'
+    }
+}
