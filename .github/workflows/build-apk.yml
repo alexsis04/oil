@@ -1,0 +1,58 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Configure Kotlin plugin
+        run: |
+          python3 - «'PY'
+          from pathlib import Path
+          p = Path("build.gradle")
+          s = p.read_text()
+          s = s.replace(
+              "id 'com.android.application' version '8.6.1' apply false",
+              "id 'com.android.application' version '8.6.1' apply false\n    id 'org.jetbrains.kotlin.android' version '2.0.21' apply false"
+          )
+          p.write_text(s)
+          p = Path("app/build.gradle")
+          s = p.read_text().replace(
+              "plugins { id 'com.android.application' }",
+              "plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}"
+          )
+          p.write_text(s)
+          PY
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: neftogaz-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
